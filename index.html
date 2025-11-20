@@ -1,0 +1,1597 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guide d'Entretien - Conception & Simulation Mécanique</title>
+    <style>
+        :root {
+            --primary-color: #0f0f23;
+            --secondary-color: #1a1a2e;
+            --accent-color: #00ff9d;
+            --accent-glow: 0 0 10px #00ff9d, 0 0 20px #00ff9d, 0 0 30px #00ff9d;
+            --accent-secondary: #9d4edd;
+            --accent-secondary-glow: 0 0 10px #9d4edd, 0 0 20px #9d4edd;
+            --light-color: #e0e0e0;
+            --dark-color: #0a0a0a;
+            --border-color: #2a2a2a;
+            --success-color: #00ff9d;
+            --warning-color: #ff2a6d;
+            --matrix-green: #00ff41;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        @font-face {
+            font-family: 'Orbitron';
+            src: url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&display=swap');
+        }
+        
+        body {
+            font-family: 'Orbitron', 'Segoe UI', sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            background-color: var(--primary-color);
+            color: var(--light-color);
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(0, 255, 157, 0.05) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(157, 78, 221, 0.05) 0%, transparent 20%),
+                linear-gradient(45deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        /* Effet de scanlines */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.03) 0px,
+                rgba(0, 0, 0, 0.03) 1px,
+                transparent 1px,
+                transparent 2px
+            );
+            pointer-events: none;
+            z-index: 100;
+        }
+        
+        header {
+            background: linear-gradient(135deg, rgba(15, 15, 35, 0.9), rgba(26, 26, 46, 0.9));
+            color: var(--light-color);
+            padding: 40px 0;
+            text-align: center;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+            border-bottom: 1px solid var(--accent-color);
+            backdrop-filter: blur(10px);
+        }
+        
+        header::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(0, 255, 157, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(157, 78, 221, 0.1) 0%, transparent 50%);
+            z-index: -1;
+        }
+        
+        h1, h2, h3, h4 {
+            color: var(--accent-color);
+            margin-bottom: 15px;
+            text-shadow: var(--accent-glow);
+            letter-spacing: 1px;
+        }
+        
+        h1 {
+            margin-bottom: 10px;
+            font-size: 2.8rem;
+            position: relative;
+            display: inline-block;
+            font-weight: 900;
+        }
+        
+        h1::after {
+            content: "";
+            position: absolute;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--accent-color), transparent);
+            box-shadow: var(--accent-glow);
+        }
+        
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 40px auto;
+            background: rgba(15, 15, 35, 0.7);
+            padding: 40px;
+            box-shadow: 0 0 50px rgba(0, 255, 157, 0.1);
+            border-radius: 15px;
+            border: 1px solid rgba(0, 255, 157, 0.2);
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .container::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-color), var(--accent-secondary));
+            box-shadow: var(--accent-glow);
+        }
+        
+        section {
+            margin-bottom: 50px;
+            padding-bottom: 30px;
+            border-bottom: 1px solid rgba(0, 255, 157, 0.1);
+            position: relative;
+        }
+        
+        section:last-of-type {
+            border-bottom: none;
+        }
+        
+        section::before {
+            content: "◆";
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            color: var(--accent-color);
+            font-size: 20px;
+            text-shadow: var(--accent-glow);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid rgba(0, 255, 157, 0.2);
+        }
+        
+        th, td {
+            border: 1px solid rgba(0, 255, 157, 0.2);
+            padding: 16px 18px;
+            text-align: left;
+        }
+        
+        th {
+            background: linear-gradient(135deg, rgba(0, 255, 157, 0.2), rgba(157, 78, 221, 0.2));
+            color: var(--light-color);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
+        }
+        
+        tr:nth-child(even) {
+            background-color: rgba(26, 26, 46, 0.5);
+        }
+        
+        tr:hover {
+            background-color: rgba(0, 255, 157, 0.1);
+            transition: background-color 0.3s;
+        }
+        
+        pre {
+            background: rgba(10, 10, 20, 0.8);
+            padding: 20px;
+            overflow-x: auto;
+            border-radius: 10px;
+            border-left: 5px solid var(--accent-color);
+            font-family: 'Consolas', monospace;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.5);
+            color: var(--matrix-green);
+            text-shadow: 0 0 5px var(--matrix-green);
+            border: 1px solid rgba(0, 255, 157, 0.2);
+            position: relative;
+        }
+        
+        pre::before {
+            content: ">";
+            position: absolute;
+            top: 20px;
+            left: 10px;
+            color: var(--accent-color);
+            font-weight: bold;
+        }
+        
+        .figure {
+            text-align: center;
+            margin: 30px 0;
+            padding: 20px;
+            background: rgba(26, 26, 46, 0.5);
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(0, 255, 157, 0.2);
+            position: relative;
+        }
+        
+        .figure::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-color), var(--accent-secondary));
+        }
+        
+        .figure img, .figure svg {
+            max-width: 100%;
+            height: auto;
+            border: 1px solid rgba(0, 255, 157, 0.3);
+            border-radius: 5px;
+            padding: 10px;
+            background-color: rgba(10, 10, 20, 0.8);
+        }
+        
+        .figure-caption {
+            font-style: italic;
+            margin-top: 15px;
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+        
+        .highlight-box {
+            background: linear-gradient(135deg, rgba(0, 255, 157, 0.1), rgba(157, 78, 221, 0.1));
+            border-left: 5px solid var(--accent-color);
+            padding: 25px;
+            margin: 25px 0;
+            border-radius: 0 10px 10px 0;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(0, 255, 157, 0.2);
+            position: relative;
+        }
+        
+        .highlight-box::before {
+            content: "⯈";
+            position: absolute;
+            left: 10px;
+            top: 25px;
+            color: var(--accent-color);
+        }
+        
+        .tip {
+            background: linear-gradient(135deg, rgba(157, 78, 221, 0.1), rgba(255, 42, 109, 0.1));
+            border-left: 5px solid var(--accent-secondary);
+            padding: 25px;
+            margin: 25px 0;
+            border-radius: 0 10px 10px 0;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(157, 78, 221, 0.2);
+            position: relative;
+        }
+        
+        .tip::before {
+            content: "⯈";
+            position: absolute;
+            left: 10px;
+            top: 25px;
+            color: var(--accent-secondary);
+        }
+        
+        .success {
+            background: linear-gradient(135deg, rgba(0, 255, 157, 0.1), rgba(0, 200, 150, 0.1));
+            border-left: 5px solid var(--success-color);
+            padding: 25px;
+            margin: 25px 0;
+            border-radius: 0 10px 10px 0;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(0, 255, 157, 0.2);
+            position: relative;
+        }
+        
+        .success::before {
+            content: "⯈";
+            position: absolute;
+            left: 10px;
+            top: 25px;
+            color: var(--success-color);
+        }
+        
+        .warning {
+            background: linear-gradient(135deg, rgba(255, 42, 109, 0.1), rgba(255, 100, 100, 0.1));
+            border-left: 5px solid var(--warning-color);
+            padding: 25px;
+            margin: 25px 0;
+            border-radius: 0 10px 10px 0;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 42, 109, 0.2);
+            position: relative;
+        }
+        
+        .warning::before {
+            content: "⯈";
+            position: absolute;
+            left: 10px;
+            top: 25px;
+            color: var(--warning-color);
+        }
+        
+        ul, ol {
+            padding-left: 30px;
+            margin: 20px 0;
+        }
+        
+        li {
+            margin-bottom: 12px;
+            line-height: 1.6;
+            position: relative;
+        }
+        
+        li::before {
+            content: "◆";
+            position: absolute;
+            left: -20px;
+            color: var(--accent-color);
+            font-size: 12px;
+        }
+        
+        .company-section {
+            background: rgba(26, 26, 46, 0.7);
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(0, 255, 157, 0.2);
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .company-section::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-color), var(--accent-secondary));
+        }
+        
+        .company-section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 25px rgba(0, 255, 157, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .company-section h3 {
+            margin-top: 0;
+            color: var(--accent-color);
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 10px;
+            display: inline-block;
+        }
+        
+        .progress-bar {
+            height: 12px;
+            background-color: rgba(26, 26, 46, 0.8);
+            border-radius: 6px;
+            margin: 15px 0;
+            overflow: hidden;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(0, 255, 157, 0.2);
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-color), var(--accent-secondary));
+            border-radius: 6px;
+            transition: width 0.5s ease;
+            box-shadow: 0 0 10px var(--accent-color);
+        }
+        
+        .skill-level {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+        
+        .nav-tabs {
+            display: flex;
+            border-bottom: 2px solid rgba(0, 255, 157, 0.3);
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .nav-tab {
+            padding: 14px 28px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            border-bottom: none;
+            margin-right: 5px;
+            border-radius: 10px 10px 0 0;
+            background-color: rgba(26, 26, 46, 0.7);
+            font-weight: 500;
+            transition: all 0.3s ease;
+            color: #aaa;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .nav-tab::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 157, 0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .nav-tab:hover {
+            background-color: rgba(0, 255, 157, 0.1);
+            color: var(--light-color);
+        }
+        
+        .nav-tab:hover::before {
+            left: 100%;
+        }
+        
+        .nav-tab.active {
+            background-color: rgba(15, 15, 35, 0.9);
+            border-color: rgba(0, 255, 157, 0.3);
+            border-bottom: 2px solid rgba(15, 15, 35, 0.9);
+            margin-bottom: -2px;
+            color: var(--accent-color);
+            font-weight: 600;
+            box-shadow: 0 -5px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 30px;
+            margin-top: 50px;
+            color: #aaa;
+            font-size: 0.9em;
+            background: rgba(15, 15, 35, 0.8);
+            border-top: 1px solid rgba(0, 255, 157, 0.2);
+            position: relative;
+        }
+        
+        footer::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-color), var(--accent-secondary));
+        }
+        
+        .language-switcher {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .lang-btn {
+            background: rgba(0, 255, 157, 0.1);
+            border: 1px solid rgba(0, 255, 157, 0.3);
+            color: var(--light-color);
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            font-family: 'Orbitron', sans-serif;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .lang-btn::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 157, 0.3), transparent);
+            transition: left 0.5s;
+        }
+        
+        .lang-btn:hover {
+            background: rgba(0, 255, 157, 0.2);
+            box-shadow: 0 0 10px rgba(0, 255, 157, 0.5);
+        }
+        
+        .lang-btn:hover::before {
+            left: 100%;
+        }
+        
+        .lang-btn.active {
+            background: rgba(0, 255, 157, 0.3);
+            color: var(--dark-color);
+            box-shadow: 0 0 15px var(--accent-color);
+        }
+        
+        .content-fr, .content-en {
+            display: none;
+        }
+        
+        .content-fr.active, .content-en.active {
+            display: block;
+        }
+        
+        .software-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            margin: 25px 0;
+        }
+        
+        .software-card {
+            background: rgba(26, 26, 46, 0.7);
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(0, 255, 157, 0.2);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .software-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-color), var(--accent-secondary));
+        }
+        
+        .software-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 25px rgba(0, 255, 157, 0.3);
+        }
+        
+        .software-card h4 {
+            color: var(--accent-color);
+            margin-bottom: 15px;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 10px;
+        }
+        
+        .response-box {
+            background: rgba(10, 10, 20, 0.8);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            border: 1px solid rgba(0, 255, 157, 0.2);
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+        
+        .response-box::before {
+            content: "RÉPONSE";
+            position: absolute;
+            top: -10px;
+            left: 20px;
+            background: var(--accent-color);
+            color: var(--dark-color);
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            box-shadow: var(--accent-glow);
+        }
+        
+        .formula-box {
+            background: rgba(10, 10, 20, 0.8);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+            border: 1px solid rgba(0, 255, 157, 0.2);
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+        
+        .formula-box::before {
+            content: "FORMULE";
+            position: absolute;
+            top: -10px;
+            left: 20px;
+            background: var(--accent-secondary);
+            color: var(--dark-color);
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            box-shadow: var(--accent-secondary-glow);
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 5px var(--accent-color); }
+            50% { box-shadow: 0 0 20px var(--accent-color); }
+            100% { box-shadow: 0 0 5px var(--accent-color); }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                width: 95%;
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .nav-tabs {
+                flex-direction: column;
+            }
+            
+            .nav-tab {
+                margin-right: 0;
+                margin-bottom: 5px;
+                border-radius: 10px;
+                text-align: center;
+            }
+            
+            .nav-tab.active {
+                border-bottom: 1px solid rgba(0, 255, 157, 0.3);
+                margin-bottom: 5px;
+            }
+            
+            .software-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .language-switcher {
+                position: relative;
+                top: 0;
+                right: 0;
+                text-align: center;
+                margin-bottom: 20px;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="language-switcher">
+            <button class="lang-btn active" onclick="switchLanguage('fr')">FR</button>
+            <button class="lang-btn" onclick="switchLanguage('en')">EN</button>
+        </div>
+        
+        <div class="content-fr active">
+            <h1>GUIDE D'ENTRETIEN - CONCEPTION MÉCANIQUE</h1>
+            <p>Préparation pour Capgemini, Safran, Segula, MG2 et autres entreprises d'ingénierie</p>
+        </div>
+        
+        <div class="content-en">
+            <h1>INTERVIEW GUIDE - MECHANICAL DESIGN</h1>
+            <p>Preparation for Capgemini, Safran, Segula, MG2 and other engineering companies</p>
+        </div>
+    </header>
+    
+    <div class="container">
+        <!-- Section 1: Introduction -->
+        <section>
+            <div class="content-fr active">
+                <h2>1. INTRODUCTION</h2>
+                <p>Ce document constitue un guide complet pour préparer les entretiens techniques et comportementaux dans le domaine de la conception mécanique et de la simulation numérique.</p>
+                
+                <div class="highlight-box">
+                    <h3>OBJECTIFS DE CE GUIDE</h3>
+                    <ul>
+                        <li>Préparer aux questions techniques spécifiques à chaque entreprise</li>
+                        <li>Réviser les concepts fondamentaux de la mécanique et de la simulation</li>
+                        <li>Structurer ses réponses aux questions comportementales</li>
+                        <li>Présenter efficacement ses projets et expériences</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="content-en">
+                <h2>1. INTRODUCTION</h2>
+                <p>This document is a comprehensive guide to prepare for technical and behavioral interviews in the field of mechanical design and numerical simulation.</p>
+                
+                <div class="highlight-box">
+                    <h3>OBJECTIVES OF THIS GUIDE</h3>
+                    <ul>
+                        <li>Prepare for technical questions specific to each company</li>
+                        <li>Review fundamental concepts of mechanics and simulation</li>
+                        <li>Structure answers to behavioral questions</li>
+                        <li>Effectively present projects and experiences</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Logiciels de CAO/FAO et Simulation -->
+        <section>
+            <div class="content-fr active">
+                <h2>2. LOGICIELS DE CAO/FAO ET SIMULATION</h2>
+                
+                <div class="software-grid">
+                    <div class="software-card">
+                        <h4>CATIA</h4>
+                        <p><strong>Niveau:</strong> Avancé</p>
+                        <p><strong>Expérience:</strong> 3 ans - Conception aéronautique</p>
+                        <p><strong>Points forts:</strong> Surfaces complexes, assemblages, GSD</p>
+                    </div>
+                    
+                    <div class="software-card">
+                        <h4>SOLIDWORKS</h4>
+                        <p><strong>Niveau:</strong> Intermédiaire</p>
+                        <p><strong>Expérience:</strong> 2 ans - Projets académiques</p>
+                        <p><strong>Points forts:</strong> Conception paramétrique, configurations</p>
+                    </div>
+                    
+                    <div class="software-card">
+                        <h4>ANSYS</h4>
+                        <p><strong>Niveau:</strong> Intermédiaire</p>
+                        <p><strong>Expérience:</strong> Analyses statiques et modales</p>
+                        <p><strong>Points forts:</strong> Workbench, analyses linéaires</p>
+                    </div>
+                    
+                    <div class="software-card">
+                        <h4>MATLAB/SIMULINK</h4>
+                        <p><strong>Niveau:</strong> Intermédiaire</p>
+                        <p><strong>Expérience:</strong> Post-traitement et automatisation</p>
+                        <p><strong>Points forts:</strong> Scripting, modélisation de systèmes</p>
+                    </div>
+                </div>
+                
+                <div class="company-section">
+                    <h3>QUESTIONS TECHNIQUES SUR LES LOGICIELS</h3>
+                    
+                    <h4>CATIA</h4>
+                    <p><strong>Question:</strong> Quelle est votre expérience avec les différents workbenches de CATIA (Part Design, Assembly, Drafting, GSD) ?</p>
+                    
+                    <div class="response-box">
+                        <p><strong>Réponse:</strong> J'ai une expérience approfondie avec plusieurs workbenches de CATIA. En Part Design, j'ai conçu des pièces complexes avec des fonctionnalités avancées comme les ribs, slots et multi-sections solids. Pour Assembly Design, j'ai géré des assemblages de plus de 100 composants avec des contraintes avancées. En Drafting, j'ai créé des plans techniques détaillés avec des tolérances géométriques. En GSD, j'ai travaillé sur la modélisation de surfaces complexes pour des carénages aérodynamiques.</p>
+                    </div>
+                    
+                    <p><strong>Question:</strong> Comment gérez-vous les relations de contraintes dans un assemblage complexe ?</p>
+                    
+                    <div class="response-box">
+                        <p><strong>Réponse:</strong> Pour les assemblages complexes, j'utilise une approche méthodique. Je commence par positionner les composants de base avec des contraintes coïncidence et contact. Ensuite, j'ajoute progressivement les contraintes en vérifiant régulièrement la mobilité et les degrés de liberté résiduels. J'utilise également la fonction "Fix Together" pour les sous-ensembles rigides et je m'assure de ne pas sur-contraindre l'assemblage. Pour les mécanismes, je vérifie les mobilités avec l'analyse de degrés de liberté.</p>
+                    </div>
+                    
+                    <h4>ANSYS</h4>
+                    <p><strong>Question:</strong> Quels types d'analyses avez-vous réalisées (statique, modale, thermique, fatigue) ?</p>
+                    
+                    <div class="response-box">
+                        <p><strong>Réponse:</strong> J'ai principalement travaillé sur des analyses statiques structurelles pour valider la résistance de composants sous charges diverses. J'ai également réalisé des analyses modales pour identifier les fréquences propres de structures et éviter les résonances. Pour la fatigue, j'ai utilisé la méthode des contraintes alternées avec les critères de Goodman. En thermique, j'ai modélisé des transferts de chaleur dans des systèmes de refroidissement. Actuellement, je me forme sur les analyses non-linéaires avec contacts.</p>
+                    </div>
+                    
+                    <p><strong>Question:</strong> Comment déterminez-vous la finesse de maillage nécessaire pour une analyse ?</p>
+                    
+                    <div class="response-box">
+                        <p><strong>Réponse:</strong> Je procède généralement par une approche de convergence. Je commence avec un maillage relativement grossier et j'effectue l'analyse. Ensuite, je raffine progressivement le maillage dans les zones de concentrations de contraintes et je compare les résultats. Lorsque la variation des contraintes maximales entre deux raffinement est inférieure à 5%, je considère que le maillage est suffisamment fin. J'utilise également les fonctions de convergence automatique d'ANSYS quand c'est possible.</p>
+                    </div>
+                    
+                    <h4>SOLIDWORKS</h4>
+                    <p><strong>Question:</strong> Comment utilisez-vous les équations et les variables globales pour une conception paramétrique ?</p>
+                    
+                    <div class="response-box">
+                        <p><strong>Réponse:</strong> J'utilise systématiquement les variables globales et les équations pour créer des modèles paramétriques facilement modifiables. Par exemple, dans un projet de support moteur, j'ai défini des variables pour la puissance du moteur, les dimensions d'encombrement et les facteurs de sécurité. Ces variables contrôlaient ensuite les dimensions critiques via des équations. Cette approche m'a permis de générer rapidement plusieurs variantes du design en modifiant simplement les valeurs des variables globales.</p>
+                    </div>
+                    
+                    <div class="success">
+                        <p><strong>CONSEILS POUR RÉPONDRE :</strong></p>
+                        <ul>
+                            <li>Donner des exemples concrets de projets où vous avez utilisé le logiciel</li>
+                            <li>Mentionner les fonctionnalités avancées que vous maîtrisez</li>
+                            <li>Expliquer comment le logiciel a contribué à résoudre un problème technique spécifique</li>
+                            <li>Être honnête sur votre niveau de maîtrise et vos axes d'amélioration</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="content-en">
+                <h2>2. CAD/CAM AND SIMULATION SOFTWARE</h2>
+                
+                <div class="software-grid">
+                    <div class="software-card">
+                        <h4>CATIA</h4>
+                        <p><strong>Level:</strong> Advanced</p>
+                        <p><strong>Experience:</strong> 3 years - Aerospace design</p>
+                        <p><strong>Strengths:</strong> Complex surfaces, assemblies, GSD</p>
+                    </div>
+                    
+                    <div class="software-card">
+                        <h4>SOLIDWORKS</h4>
+                        <p><strong>Level:</strong> Intermediate</p>
+                        <p><strong>Experience:</strong> 2 years - Academic projects</p>
+                        <p><strong>Strengths:</strong> Parametric design, configurations</p>
+                    </div>
+                    
+                    <div class="software-card">
+                        <h4>ANSYS</h4>
+                        <p><strong>Level:</strong> Intermediate</p>
+                        <p><strong>Experience:</strong> Static and modal analyses</p>
+                        <p><strong>Strengths:</strong> Workbench, linear analyses</p>
+                    </div>
+                    
+                    <div class="software-card">
+                        <h4>MATLAB/SIMULINK</h4>
+                        <p><strong>Level:</strong> Intermediate</p>
+                        <p><strong>Experience:</strong> Post-processing and automation</p>
+                        <p><strong>Strengths:</strong> Scripting, system modeling</p>
+                    </div>
+                </div>
+                
+                <div class="company-section">
+                    <h3>TECHNICAL QUESTIONS ABOUT SOFTWARE</h3>
+                    
+                    <h4>CATIA</h4>
+                    <p><strong>Question:</strong> What is your experience with different CATIA workbenches (Part Design, Assembly, Drafting, GSD)?</p>
+                    
+                    <div class="response-box">
+                        <p><strong>Answer:</strong> I have extensive experience with several CATIA workbenches. In Part Design, I designed complex parts with advanced features like ribs, slots and multi-section solids. For Assembly Design, I managed assemblies of over 100 components with advanced constraints. In Drafting, I created detailed technical drawings with geometric tolerances. In GSD, I worked on complex surface modeling for aerodynamic fairings.</p>
+                    </div>
+                    
+                    <p><strong>Question:</strong> How do you manage constraint relationships in a complex assembly?</p>
+                    
+                    <div class="response-box">
+                        <p><strong>Answer:</strong> For complex assemblies, I use a methodical approach. I start by positioning basic components with coincidence and contact constraints. Then I gradually add constraints while regularly checking mobility and residual degrees of freedom. I also use the "Fix Together" function for rigid sub-assemblies and ensure not to over-constrain the assembly. For mechanisms, I check mobilities with degree of freedom analysis.</p>
+                    </div>
+                    
+                    <h4>ANSYS</h4>
+                    <p><strong>Question:</strong> What types of analyses have you performed (static, modal, thermal, fatigue)?</p>
+                    
+                    <div class="response-box">
+                        <p><strong>Answer:</strong> I mainly worked on static structural analyses to validate component strength under various loads. I also performed modal analyses to identify natural frequencies of structures and avoid resonances. For fatigue, I used the alternating stress method with Goodman criteria. In thermal analysis, I modeled heat transfers in cooling systems. Currently, I'm training on nonlinear analyses with contacts.</p>
+                    </div>
+                    
+                    <p><strong>Question:</strong> How do you determine the necessary mesh fineness for an analysis?</p>
+                    
+                    <div class="response-box">
+                        <p><strong>Answer:</strong> I generally proceed with a convergence approach. I start with a relatively coarse mesh and perform the analysis. Then I gradually refine the mesh in stress concentration areas and compare results. When the variation in maximum stresses between two refinements is less than 5%, I consider the mesh sufficiently fine. I also use ANSYS automatic convergence functions when possible.</p>
+                    </div>
+                    
+                    <div class="success">
+                        <p><strong>ANSWERING TIPS:</strong></p>
+                        <ul>
+                            <li>Give concrete examples of projects where you used the software</li>
+                            <li>Mention advanced features you master</li>
+                            <li>Explain how the software helped solve a specific technical problem</li>
+                            <li>Be honest about your skill level and areas for improvement</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Questions générales et comportementales -->
+        <section>
+            <div class="content-fr active">
+                <h2>3. QUESTIONS GÉNÉRALES ET COMPORTEMENTALES</h2>
+                
+                <div class="nav-tabs">
+                    <div class="nav-tab active" onclick="openTab(event, 'tab-presentation-fr')">PRÉSENTATION</div>
+                    <div class="nav-tab" onclick="openTab(event, 'tab-motivation-fr')">MOTIVATION</div>
+                    <div class="nav-tab" onclick="openTab(event, 'tab-competences-fr')">COMPÉTENCES</div>
+                </div>
+                
+                <div id="tab-presentation-fr" class="tab-content active">
+                    <h3>Parlez-moi de vous</h3>
+                    <p>Structurez votre réponse en 3 parties : formation, expérience professionnelle, et objectifs.</p>
+                    
+                    <div class="tip">
+                        <p><strong>EXEMPLE DE RÉPONSE STRUCTURÉE :</strong></p>
+                        <p>"Je suis Yassine Bouabid, diplômé en Électromécanique et Systèmes Automatisés, actuellement en Master CSNM (Conception de Systèmes et Numérisation en Mécanique) spécialisé en CAO et simulation numérique. J'ai acquis une expérience pratique en maintenance industrielle et conception de bras robotisé lors de mon stage chez [Nom de l'entreprise]. Je recherche maintenant une opportunité pour appliquer mes compétences dans des projets innovants."</p>
+                    </div>
+                </div>
+                
+                <div id="tab-motivation-fr" class="tab-content">
+                    <h3>Pourquoi notre entreprise ?</h3>
+                    <p>Montrez que vous connaissez l'entreprise et ses projets spécifiques.</p>
+                    
+                    <div class="tip">
+                        <p><strong>EXEMPLE POUR CAPGEMINI ENGINEERING :</strong></p>
+                        <p>"Je souhaite rejoindre Capgemini Engineering pour contribuer à des projets innovants dans l'ingénierie numérique, particulièrement dans le développement de jumeaux numériques et la simulation ADAS. Votre approche pluridisciplinaire et votre présence internationale correspondent parfaitement à mon ambition de travailler sur des projets complexes à fort impact technologique."</p>
+                    </div>
+                </div>
+                
+                <div id="tab-competences-fr" class="tab-content">
+                    <h3>Vos forces et axes d'amélioration</h3>
+                    
+                    <div class="skill-level">
+                        <span>CAO (CATIA, SolidWorks)</span>
+                        <span>Avancé</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress" style="width: 85%"></div>
+                    </div>
+                    
+                    <div class="skill-level">
+                        <span>Simulation FEA (ANSYS, Abaqus)</span>
+                        <span>Intermédiaire</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress" style="width: 70%"></div>
+                    </div>
+                    
+                    <div class="skill-level">
+                        <span>Programmation (Python, MATLAB)</span>
+                        <span>Intermédiaire</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress" style="width: 65%"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="content-en">
+                <h2>3. GENERAL AND BEHAVIORAL QUESTIONS</h2>
+                
+                <div class="nav-tabs">
+                    <div class="nav-tab active" onclick="openTab(event, 'tab-presentation-en')">PRESENTATION</div>
+                    <div class="nav-tab" onclick="openTab(event, 'tab-motivation-en')">MOTIVATION</div>
+                    <div class="nav-tab" onclick="openTab(event, 'tab-skills-en')">SKILLS</div>
+                </div>
+                
+                <div id="tab-presentation-en" class="tab-content active">
+                    <h3>Tell me about yourself</h3>
+                    <p>Structure your answer in 3 parts: education, professional experience, and objectives.</p>
+                    
+                    <div class="tip">
+                        <p><strong>EXAMPLE OF STRUCTURED RESPONSE:</strong></p>
+                        <p>"I am Yassine Bouabid, graduated in Electromechanics and Automated Systems, currently in a Master's degree in CSNM (System Design and Digitalization in Mechanics) specialized in CAD and numerical simulation. I gained practical experience in industrial maintenance and robotic arm design during my internship at [Company Name]. I am now looking for an opportunity to apply my skills in innovative projects."</p>
+                    </div>
+                </div>
+                
+                <div id="tab-motivation-en" class="tab-content">
+                    <h3>Why our company?</h3>
+                    <p>Show that you know the company and its specific projects.</p>
+                    
+                    <div class="tip">
+                        <p><strong>EXAMPLE FOR CAPGEMINI ENGINEERING:</strong></p>
+                        <p>"I want to join Capgemini Engineering to contribute to innovative projects in digital engineering, particularly in the development of digital twins and ADAS simulation. Your multidisciplinary approach and international presence perfectly match my ambition to work on complex projects with high technological impact."</p>
+                    </div>
+                </div>
+                
+                <div id="tab-skills-en" class="tab-content">
+                    <h3>Your strengths and areas for improvement</h3>
+                    
+                    <div class="skill-level">
+                        <span>CAD (CATIA, SolidWorks)</span>
+                        <span>Advanced</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress" style="width: 85%"></div>
+                    </div>
+                    
+                    <div class="skill-level">
+                        <span>FEA Simulation (ANSYS, Abaqus)</span>
+                        <span>Intermediate</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress" style="width: 70%"></div>
+                    </div>
+                    
+                    <div class="skill-level">
+                        <span>Programming (Python, MATLAB)</span>
+                        <span>Intermediate</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress" style="width: 65%"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Conception Mécanique -->
+        <section>
+            <div class="content-fr active">
+                <h2>4. CONCEPTION MÉCANIQUE</h2>
+                
+                <div class="company-section">
+                    <h3>CONCEPTS FONDAMENTAUX</h3>
+                    
+                    <table>
+                        <tr>
+                            <th>Concept</th>
+                            <th>Définition</th>
+                            <th>Formule/Unité</th>
+                            <th>Application</th>
+                        </tr>
+                        <tr>
+                            <td>Contrainte</td>
+                            <td>Effort interne par unité de surface dans un matériau soumis à des forces externes</td>
+                            <td>σ = F/A (Pa ou MPa)</td>
+                            <td>Dimensionnement des pièces mécaniques</td>
+                        </tr>
+                        <tr>
+                            <td>Déformation</td>
+                            <td>Allongement relatif d'un matériau sous l'effet d'une contrainte</td>
+                            <td>ε = ΔL/L (sans unité)</td>
+                            <td>Évaluation de la rigidité des structures</td>
+                        </tr>
+                        <tr>
+                            <td>Loi de Hooke</td>
+                            <td>Relation linéaire entre contrainte et déformation dans le domaine élastique</td>
+                            <td>σ = E·ε</td>
+                            <td>Calcul des déformations élastiques</td>
+                        </tr>
+                        <tr>
+                            <td>Facteur de sécurité</td>
+                            <td>Ratio entre la résistance du matériau et la contrainte maximale appliquée</td>
+                            <td>n = R<sub>e</sub>/σ<sub>max</sub></td>
+                            <td>Garantir la sécurité de la conception</td>
+                        </tr>
+                    </table>
+                    
+                    <div class="formula-box">
+                        <h4>EXEMPLE DE CALCUL DE CONTRAINTE :</h4>
+                        <p>Pour une poutre en acier de section 100 mm² soumise à une force de 50 kN :</p>
+                        <p>σ = F/A = 50 000 N / 0.0001 m² = 500 MPa</p>
+                        <p>Avec une limite élastique de 700 MPa pour l'acier, le facteur de sécurité est :</p>
+                        <p>n = 700 MPa / 500 MPa = 1.4</p>
+                    </div>
+                </div>
+                
+                <div class="company-section">
+                    <h3>CHOIX DES MATÉRIAUX</h3>
+                    <p>Les critères de sélection d'un matériau dépendent de l'application :</p>
+                    
+                    <ul>
+                        <li><strong>Résistance mécanique :</strong> Limite élastique, résistance à la traction</li>
+                        <li><strong>Densité :</strong> Important pour les applications aéronautiques et automobiles</li>
+                        <li><strong>Rigidité :</strong> Module d'Young, module de cisaillement</li>
+                        <li><strong>Tenue thermique :</strong> Coefficient de dilatation, conductivité</li>
+                        <li><strong>Résistance à la fatigue :</strong> Critère essentiel pour les pièces cycliquement chargées</li>
+                        <li><strong>Coût :</strong> Prix du matériau et de sa mise en œuvre</li>
+                        <li><strong>Résistance à la corrosion :</strong> Important pour les environnements agressifs</li>
+                        <li><strong>Manufacturabilité :</strong> Usinabilité, soudabilité, formabilité</li>
+                    </ul>
+                    
+                    <div class="tip">
+                        <p><strong>EXEMPLE DE SÉLECTION :</strong> Pour un composant aéronautique, on privilégiera un alliage de titane (faible densité, bonne résistance) malgré son coût élevé, tandis que pour une pièce automobile standard, on choisira un acier plus économique.</p>
+                    </div>
+                </div>
+                
+                <div class="company-section">
+                    <h3>ÉTAPES DE CONCEPTION MÉCANIQUE</h3>
+                    <ol>
+                        <li><strong>Analyse du besoin / Cahier des charges :</strong> Comprendre les contraintes fonctionnelles, environnementales et réglementaires</li>
+                        <li><strong>Esquisse conceptuelle :</strong> Développer plusieurs concepts répondant aux besoins</li>
+                        <li><strong>CAO 3D :</strong> Modélisation détaillée avec les logiciels appropriés (CATIA, SolidWorks, etc.)</li>
+                        <li><strong>Pré-dimensionnement :</strong> Calculs manuels pour estimer les dimensions critiques</li>
+                        <li><strong>Simulation / FEA :</strong> Validation numérique des performances</li>
+                        <li><strong>Optimisation :</strong> Amélioration de la conception selon des critères spécifiques</li>
+                        <li><strong>Dossier technique / plans :</strong> Documentation complète pour la fabrication</li>
+                        <li><strong>Industrialisation :</strong> Préparation des processus de fabrication</li>
+                    </ol>
+                </div>
+                
+                <div class="figure">
+                    <svg width="400" height="250" viewBox="0 0 400 250">
+                        <!-- Représentation d'une pièce mécanique avec zone de charge -->
+                        <rect x="50" y="50" width="150" height="80" fill="#1a1a2e" stroke="#00ff9d" stroke-width="2" filter="url(#glow)"/>
+                        <circle cx="250" cy="90" r="30" fill="none" stroke="#9d4edd" stroke-width="2" stroke-dasharray="5,5" filter="url(#glow2)"/>
+                        <text x="125" y="45" fill="#00ff9d" font-size="14" text-anchor="middle" font-weight="bold">Pièce Mécanique</text>
+                        <text x="250" cy="130" fill="#9d4edd" font-size="14" text-anchor="middle" font-weight="bold">Zone de Charge</text>
+                        <line x1="200" y1="90" x2="220" y2="90" stroke="#00ff9d" stroke-width="2" marker-end="url(#arrow)"/>
+                        
+                        <!-- Forces appliquées -->
+                        <line x1="250" y1="60" x2="250" y2="30" stroke="#ff2a6d" stroke-width="3" marker-end="url(#arrow)"/>
+                        <text x="265" y="45" fill="#ff2a6d" font-size="12">F = 5000 N</text>
+                        
+                        <defs>
+                            <filter id="glow" height="300%" width="300%" x="-75%" y="-75%">
+                                <feGaussianBlur stdDeviation="5" result="blur"/>
+                                <feFlood flood-color="#00ff9d" result="glowColor"/>
+                                <feComposite in="glowColor" in2="blur" operator="in" result="softGlow"/>
+                                <feMerge>
+                                    <feMergeNode in="softGlow"/>
+                                    <feMergeNode in="SourceGraphic"/>
+                                </feMerge>
+                            </filter>
+                            
+                            <filter id="glow2" height="300%" width="300%" x="-75%" y="-75%">
+                                <feGaussianBlur stdDeviation="3" result="blur"/>
+                                <feFlood flood-color="#9d4edd" result="glowColor"/>
+                                <feComposite in="glowColor" in2="blur" operator="in" result="softGlow"/>
+                                <feMerge>
+                                    <feMergeNode in="softGlow"/>
+                                    <feMergeNode in="SourceGraphic"/>
+                                </feMerge>
+                            </filter>
+                            
+                            <marker id="arrow" markerWidth="10" markerHeight="10" refX="10" refY="3" orient="auto" markerUnits="strokeWidth">
+                                <path d="M0,0 L0,6 L9,3 z" fill="#00ff9d"/>
+                            </marker>
+                        </defs>
+                    </svg>
+                    <p class="figure-caption">Exemple de figure conceptuelle d'une pièce mécanique avec zone de charge appliquée</p>
+                </div>
+            </div>
+            
+            <div class="content-en">
+                <h2>4. MECHANICAL DESIGN</h2>
+                
+                <div class="company-section">
+                    <h3>FUNDAMENTAL CONCEPTS</h3>
+                    
+                    <table>
+                        <tr>
+                            <th>Concept</th>
+                            <th>Definition</th>
+                            <th>Formula/Unit</th>
+                            <th>Application</th>
+                        </tr>
+                        <tr>
+                            <td>Stress</td>
+                            <td>Internal force per unit area in a material subjected to external forces</td>
+                            <td>σ = F/A (Pa or MPa)</td>
+                            <td>Mechanical part sizing</td>
+                        </tr>
+                        <tr>
+                            <td>Strain</td>
+                            <td>Relative elongation of a material under stress</td>
+                            <td>ε = ΔL/L (unitless)</td>
+                            <td>Structure stiffness evaluation</td>
+                        </tr>
+                        <tr>
+                            <td>Hooke's Law</td>
+                            <td>Linear relationship between stress and strain in the elastic domain</td>
+                            <td>σ = E·ε</td>
+                            <td>Elastic deformation calculation</td>
+                        </tr>
+                        <tr>
+                            <td>Safety Factor</td>
+                            <td>Ratio between material strength and maximum applied stress</td>
+                            <td>n = R<sub>e</sub>/σ<sub>max</sub></td>
+                            <td>Ensure design safety</td>
+                        </tr>
+                    </table>
+                    
+                    <div class="formula-box">
+                        <h4>STRESS CALCULATION EXAMPLE:</h4>
+                        <p>For a steel beam with 100 mm² cross-section subjected to 50 kN force:</p>
+                        <p>σ = F/A = 50,000 N / 0.0001 m² = 500 MPa</p>
+                        <p>With 700 MPa yield strength for steel, safety factor is:</p>
+                        <p>n = 700 MPa / 500 MPa = 1.4</p>
+                    </div>
+                </div>
+                
+                <div class="company-section">
+                    <h3>MATERIAL SELECTION</h3>
+                    <p>Material selection criteria depend on the application:</p>
+                    
+                    <ul>
+                        <li><strong>Mechanical strength:</strong> Yield strength, tensile strength</li>
+                        <li><strong>Density:</strong> Important for aerospace and automotive applications</li>
+                        <li><strong>Stiffness:</strong> Young's modulus, shear modulus</li>
+                        <li><strong>Thermal performance:</strong> Expansion coefficient, conductivity</li>
+                        <li><strong>Fatigue resistance:</strong> Essential criterion for cyclically loaded parts</li>
+                        <li><strong>Cost:</strong> Material price and implementation cost</li>
+                        <li><strong>Corrosion resistance:</strong> Important for aggressive environments</li>
+                        <li><strong>Manufacturability:</strong> Machinability, weldability, formability</li>
+                    </ul>
+                    
+                    <div class="tip">
+                        <p><strong>SELECTION EXAMPLE:</strong> For an aerospace component, titanium alloy would be preferred (low density, good strength) despite its high cost, while for a standard automotive part, more economical steel would be chosen.</p>
+                    </div>
+                </div>
+                
+                <div class="company-section">
+                    <h3>MECHANICAL DESIGN STEPS</h3>
+                    <ol>
+                        <li><strong>Need analysis / Specifications:</strong> Understand functional, environmental and regulatory constraints</li>
+                        <li><strong>Conceptual sketch:</strong> Develop multiple concepts meeting requirements</li>
+                        <li><strong>3D CAD:</strong> Detailed modeling with appropriate software (CATIA, SolidWorks, etc.)</li>
+                        <li><strong>Pre-dimensioning:</strong> Manual calculations to estimate critical dimensions</li>
+                        <li><strong>Simulation / FEA:</strong> Numerical validation of performances</li>
+                        <li><strong>Optimization:</strong> Design improvement according to specific criteria</li>
+                        <li><strong>Technical file / drawings:</strong> Complete documentation for manufacturing</li>
+                        <li><strong>Industrialization:</strong> Preparation of manufacturing processes</li>
+                    </ol>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 5: Simulation FEA -->
+        <section>
+            <div class="content-fr active">
+                <h2>5. SIMULATION / FEA (FINITE ELEMENT ANALYSIS)</h2>
+                
+                <div class="company-section">
+                    <h3>DÉFINITION ET PRINCIPES</h3>
+                    <p>La méthode des éléments finis (FEA) est une technique numérique qui divise un modèle continu en éléments discrets (maillage) pour résoudre des équations différentielles décrivant des phénomènes physiques (contraintes, déformations, transferts thermiques, écoulements fluides, etc.).</p>
+                    
+                    <div class="highlight-box">
+                        <h3>ÉTAPES D'UNE ANALYSE FEA</h3>
+                        <ol>
+                            <li><strong>Préprocessing :</strong> Géométrie, matériaux, maillage, conditions aux limites</li>
+                            <li><strong>Résolution :</strong> Calcul des équations pour chaque élément</li>
+                            <li><strong>Postprocessing :</strong> Visualisation et interprétation des résultats</li>
+                        </ol>
+                    </div>
+                </div>
+                
+                <div class="company-section">
+                    <h3>TYPES D'ÉLÉMENTS</h3>
+                    <table>
+                        <tr>
+                            <th>Type</th>
+                            <th>Usage</th>
+                            <th>Avantages</th>
+                            <th>Limitations</th>
+                        </tr>
+                        <tr>
+                            <td>1D (Barres, Poutres)</td>
+                            <td>Structures simples, treillis, poutres</td>
+                            <td>Calcul rapide, résultats précis pour structures élancées</td>
+                            <td>Ne capture pas les effets 3D complexes</td>
+                        </tr>
+                        <tr>
+                            <td>2D (Coques, Membranes)</td>
+                            <td>Structures minces (tôles, carrosseries)</td>
+                            <td>Efficace pour les structures planes, temps de calcul réduit</td>
+                            <td>Inadapté aux structures massives ou aux charges hors plan</td>
+                        </tr>
+                        <tr>
+                            <td>3D (Tétraèdres, Hexaèdres)</td>
+                            <td>Pièces complexes, charges volumétriques</td>
+                            <td>Précision élevée, capture tous les effets 3D</td>
+                            <td>Temps de calcul important, maillage complexe</td>
+                        </tr>
+                    </table>
+                </div>
+                
+                <div class="company-section">
+                    <h3>CRITÈRES DE QUALITÉ DE MAILLAGE</h3>
+                    <ul>
+                        <li><strong>Skewness (Distorsion) :</strong> Mesure de la régularité des éléments (idéal > 0.8)</li>
+                        <li><strong>Aspect ratio :</strong> Rapport entre les dimensions de l'élément (idéal ≈ 1)</li>
+                        <li><strong>Jacobian :</strong> Mesure de la linéarité des éléments (idéal > 0.6)</li>
+                        <li><strong>Warpage (Gauchissement) :</strong> Déviation d'un élément par rapport à un plan</li>
+                        <li><strong>Orthogonality :</strong> Mesure de l'orthogonalité des angles</li>
+                    </ul>
+                    
+                    <div class="warning">
+                        <p><strong>IMPORTANT :</strong> Un maillage de mauvaise qualité peut conduire à des résultats inexacts même avec un modèle correct. Toujours vérifier la qualité du maillage avant l'analyse.</p>
+                    </div>
+                </div>
+                
+                <div class="company-section">
+                    <h3>ANALYSE LINÉAIRE VS NON-LINÉAIRE</h3>
+                    <table>
+                        <tr>
+                            <th>Aspect</th>
+                            <th>Analyse Linéaire</th>
+                            <th>Analyse Non-Linéaire</th>
+                        </tr>
+                        <tr>
+                            <td>Déformations</td>
+                            <td>Petites déformations</td>
+                            <td>Grands déplacements</td>
+                        </tr>
+                        <tr>
+                            <td>Comportement matériau</td>
+                            <td>Élastique linéaire</td>
+                            <td>Plasticité, hyperélasticité</td>
+                        </tr>
+                        <tr>
+                            <td>Contacts</td>
+                            <td>Pas de changement de conditions de contact</td>
+                            <td>Contacts complexes changeants</td>
+                        </tr>
+                        <tr>
+                            <td>Complexité de calcul</td>
+                            <td>Faible (solution directe)</td>
+                            <td>Élevée (méthodes itératives)</td>
+                        </tr>
+                    </table>
+                </div>
+                
+                <div class="figure">
+                    <svg width="400" height="300" viewBox="0 0 400 300">
+                        <!-- Représentation détaillée d'un maillage FEA -->
+                        <rect x="50" y="50" width="300" height="200" fill="none" stroke="#2a2a2a" stroke-width="1"/>
+                        
+                        <!-- Lignes horizontales du maillage -->
+                        <line x1="50" y1="70" x2="350" y2="70" stroke="#00ff9d" stroke-width="1" opacity="0.7"/>
+                        <line x1="50" y1="90" x2="350" y2="90" stroke="#00ff9d" stroke-width="1" opacity="0.7"/>
+                        <line x1="50" y1="110" x2="350" y2="110" stroke="#00ff9d" stroke-width="1" opacity="0.7"/>
+                        <line x1="50" y1="130" x2="350" y2="130" stroke="#00ff9d" stroke-width="1" opacity="0.7"/>
+                        <line x1="50" y1="150" x2="350" y2="150" stroke="#00ff9d" stroke-width="1" opacity="0.7"/>
+                        <line x1="50" y1="170" x2="350" y2="170" stroke="#00ff9d" stroke-width="1" opacity="0.7"/>
+                        <line x1="50" y1="190" x2="350" y2="190" stroke="#00ff9d" stroke-width="1" opacity="0.7"/>
+                        <line x1="50" y1="210" x2="350" y2="210" stroke="#00ff9d" stroke-width="1" opacity="0.7"/>
+                        <line x1="50" y1="230" x2="350" y2="230" stroke="#00ff9d" stroke-width="1" opacity="0.7"/>
+                        
+                        <!-- Lignes verticales du maillage -->
+                        <line x1="70" y1="50" x2="70" y2="250" stroke="#00ff9d" stroke-width="1" opacity="0.7"/>
+                        <line x1="90" y1="50" x2="90" y2="250" stroke="#00ff9d" stroke-width="1" opacity="0.7"/>
+                        <line x1="110" y1="50" x2="110" y2="250" stroke="#00ff9d" stroke-width="1" opacity="0.7"/>
+                        <line x1="130" y1="50" x2="130" y2="250" stroke="#00ff9d" stroke-width="1" opacity="0.7"/>
+                        <line x1="150" y1="50" x2="150" y2="250" stroke="#00ff9d" stroke-width="1" opacity="0.7"/>
+                        <line x1="170" y1="50" x2="170" y2="250" stroke="#00ff9d" stroke-width="1" opacity="0.7"/>
+                        <line x1="190" y1="50" x2="190" y2="250" stroke="#00ff9d" stroke-width="1" opacity="0.7"/>
+                        <line x1="210" y1="50" x2="210" y2="250" stroke="#00ff9d" stroke-width="1" opacity="0.7"/>
+                        <line x1="230" y1="50" x2="230" y2="250" stroke="#00ff9d" stroke-width="1" opacity="0.7"/>
+                        <line x1="250" y1="50" x2="250" y2="250" stroke="#00ff9d" stroke-width="1" opacity="0.7"/>
+                        <line x1="270" y1="50" x2="270" y2="250" stroke="#00ff9d" stroke-width="1" opacity="0.7"/>
+                        <line x1="290" y1="50" x2="290" y2="250" stroke="#00ff9d" stroke-width="1" opacity="0.7"/>
+                        <line x1="310" y1="50" x2="310" y2="250" stroke="#00ff9d" stroke-width="1" opacity="0.7"/>
+                        <line x1="330" y1="50" x2="330" y2="250" stroke="#00ff9d" stroke-width="1" opacity="0.7"/>
+                        
+                        <!-- Nœuds du maillage -->
+                        <circle cx="70" cy="70" r="2" fill="#9d4edd"/>
+                        <circle cx="90" cy="70" r="2" fill="#9d4edd"/>
+                        <circle cx="110" cy="70" r="2" fill="#9d4edd"/>
+                        <circle cx="130" cy="70" r="2" fill="#9d4edd"/>
+                        <circle cx="150" cy="70" r="2" fill="#9d4edd"/>
+                        <circle cx="170" cy="70" r="2" fill="#9d4edd"/>
+                        <circle cx="190" cy="70" r="2" fill="#9d4edd"/>
+                        <circle cx="210" cy="70" r="2" fill="#9d4edd"/>
+                        <circle cx="230" cy="70" r="2" fill="#9d4edd"/>
+                        <circle cx="250" cy="70" r="2" fill="#9d4edd"/>
+                        <circle cx="270" cy="70" r="2" fill="#9d4edd"/>
+                        <circle cx="290" cy="70" r="2" fill="#9d4edd"/>
+                        <circle cx="310" cy="70" r="2" fill="#9d4edd"/>
+                        <circle cx="330" cy="70" r="2" fill="#9d4edd"/>
+                        
+                        <!-- Exemple d'élément avec annotation -->
+                        <rect x="150" y="110" width="40" height="40" fill="none" stroke="#ff2a6d" stroke-width="2"/>
+                        <text x="170" y="135" fill="#ff2a6d" font-size="10" text-anchor="middle">Élément</text>
+                        
+                        <!-- Exemple de nœud avec annotation -->
+                        <circle cx="190" cy="150" r="3" fill="#00ff9d"/>
+                        <text x="200" y="150" fill="#00ff9d" font-size="10">Nœud</text>
+                        
+                        <text x="200" y="280" text-anchor="middle" fill="#e0e0e0" font-size="14" font-weight="bold">Représentation détaillée d'un maillage FEA structuré</text>
+                    </svg>
+                    <p class="figure-caption">Maillage FEA structuré montrant les éléments, nœuds et leur organisation</p>
+                </div>
+                
+                <div class="company-section">
+                    <h3>QUESTIONS D'ENTRETIEN TYPIQUES FEA</h3>
+                    
+                    <p><strong>Question:</strong> Comment choisissez-vous entre une analyse linéaire et non-linéaire ?</p>
+                    
+                    <div class="response-box">
+                        <p><strong>Réponse:</strong> Je choisis l'analyse linéaire pour les cas où les déformations sont petites, le comportement du matériau est élastique, et il n'y a pas de changement significatif dans la géométrie ou les conditions de contact. J'opte pour une analyse non-linéaire lorsque les déformations sont importantes, le matériau dépasse sa limite élastique, ou lorsque les contacts entre pièces évoluent pendant le chargement. Par exemple, pour l'analyse d'un joint d'étanchéité en caoutchouc, une analyse non-linéaire avec hyperélasticité est nécessaire.</p>
+                    </div>
+                    
+                    <p><strong>Question:</strong> Comment validez-vous vos résultats de simulation FEA ?</p>
+                    
+                    <div class="response-box">
+                        <p><strong>Réponse:</strong> Je valide mes résultats FEA de plusieurs manières : d'abord par des calculs manuels simples pour vérifier l'ordre de grandeur des contraintes et déformations. Ensuite, je compare avec des résultats expérimentaux quand ils sont disponibles. Je vérifie également la convergence du maillage et m'assure que les conditions aux limites sont réalistes. Enfin, j'analyse la cohérence des résultats - par exemple, les contraintes maximales doivent se situer dans les zones de concentration prévues par la théorie.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="content-en">
+                <h2>5. SIMULATION / FEA (FINITE ELEMENT ANALYSIS)</h2>
+                
+                <div class="company-section">
+                    <h3>DEFINITION AND PRINCIPLES</h3>
+                    <p>The finite element method (FEA) is a numerical technique that divides a continuous model into discrete elements (mesh) to solve differential equations describing physical phenomena (stresses, strains, heat transfers, fluid flows, etc.).</p>
+                    
+                    <div class="highlight-box">
+                        <h3>FEA ANALYSIS STEPS</h3>
+                        <ol>
+                            <li><strong>Preprocessing:</strong> Geometry, materials, mesh, boundary conditions</li>
+                            <li><strong>Solution:</strong> Equation calculation for each element</li>
+                            <li><strong>Postprocessing:</strong> Visualization and interpretation of results</li>
+                        </ol>
+                    </div>
+                </div>
+                
+                <div class="company-section">
+                    <h3>ELEMENT TYPES</h3>
+                    <table>
+                        <tr>
+                            <th>Type</th>
+                            <th>Usage</th>
+                            <th>Advantages</th>
+                            <th>Limitations</th>
+                        </tr>
+                        <tr>
+                            <td>1D (Bars, Beams)</td>
+                            <td>Simple structures, trusses, beams</td>
+                            <td>Fast calculation, precise results for slender structures</td>
+                            <td>Does not capture complex 3D effects</td>
+                        </tr>
+                        <tr>
+                            <td>2D (Shells, Membranes)</td>
+                            <td>Thin structures (sheets, car bodies)</td>
+                            <td>Efficient for planar structures, reduced computation time</td>
+                            <td>Unsuitable for massive structures or out-of-plane loads</td>
+                        </tr>
+                        <tr>
+                            <td>3D (Tetrahedra, Hexahedra)</td>
+                            <td>Complex parts, volumetric loads</td>
+                            <td>High accuracy, captures all 3D effects</td>
+                            <td>Significant computation time, complex meshing</td>
+                        </tr>
+                    </table>
+                </div>
+                
+                <div class="company-section">
+                    <h3>MESH QUALITY CRITERIA</h3>
+                    <ul>
+                        <li><strong>Skewness (Distortion):</strong> Measure of element regularity (ideal > 0.8)</li>
+                        <li><strong>Aspect ratio:</strong> Ratio between element dimensions (ideal ≈ 1)</li>
+                        <li><strong>Jacobian:</strong> Measure of element linearity (ideal > 0.6)</li>
+                        <li><strong>Warpage:</strong> Deviation of an element from a plane</li>
+                        <li><strong>Orthogonality:</strong> Measure of angle orthogonality</li>
+                    </ul>
+                    
+                    <div class="warning">
+                        <p><strong>IMPORTANT:</strong> Poor quality mesh can lead to inaccurate results even with a correct model. Always check mesh quality before analysis.</p>
+                    </div>
+                </div>
+                
+                <div class="company-section">
+                    <h3>LINEAR VS NON-LINEAR ANALYSIS</h3>
+                    <table>
+                        <tr>
+                            <th>Aspect</th>
+                            <th>Linear Analysis</th>
+                            <th>Non-Linear Analysis</th>
+                        </tr>
+                        <tr>
+                            <td>Deformations</td>
+                            <td>Small deformations</td>
+                            <td>Large displacements</td>
+                        </tr>
+                        <tr>
+                            <td>Material behavior</td>
+                            <td>Linear elastic</td>
+                            <td>Plasticity, hyperelasticity</td>
+                        </tr>
+                        <tr>
+                            <td>Contacts</td>
+                            <td>No change in contact conditions</td>
+                            <td>Complex changing contacts</td>
+                        </tr>
+                        <tr>
+                            <td>Computation complexity</td>
+                            <td>Low (direct solution)</td>
+                            <td>High (iterative methods)</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        <div class="content-fr active">
+            <p>Document préparé pour les entretiens en conception et simulation mécanique - Dernière mise à jour : Juin 2023</p>
+        </div>
+        <div class="content-en">
+            <p>Document prepared for mechanical design and simulation interviews - Last update: June 2023</p>
+        </div>
+    </footer>
+
+    <script>
+        // Fonction pour changer de langue
+        function switchLanguage(lang) {
+            // Mettre à jour les boutons de langue
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Afficher le contenu de la langue sélectionnée
+            document.querySelectorAll('.content-fr, .content-en').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.querySelectorAll('.content-' + lang).forEach(content => {
+                content.classList.add('active');
+            });
+            
+            // Réinitialiser les onglets actifs pour la nouvelle langue
+            if (lang === 'fr') {
+                openTab(null, 'tab-presentation-fr');
+            } else {
+                openTab(null, 'tab-presentation-en');
+            }
+        }
+        
+        // Fonction pour gérer les onglets
+        function openTab(evt, tabName) {
+            // Si evt est null, c'est qu'on appelle depuis switchLanguage
+            if (evt) {
+                evt.preventDefault();
+            }
+            
+            // Masquer tous les contenus d'onglets de la langue active
+            const activeLang = document.querySelector('.lang-btn.active').textContent.toLowerCase();
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabContents.forEach(tab => {
+                if (tab.id.includes(activeLang)) {
+                    tab.classList.remove('active');
+                }
+            });
+            
+            // Désactiver tous les onglets de la langue active
+            const tabLinks = document.querySelectorAll('.nav-tab');
+            tabLinks.forEach(tab => {
+                if (tab.getAttribute('onclick').includes(activeLang)) {
+                    tab.classList.remove('active');
+                }
+            });
+            
+            // Afficher l'onglet actuel et activer le bouton
+            if (tabName) {
+                document.getElementById(tabName).classList.add('active');
+                if (evt) {
+                    evt.currentTarget.classList.add('active');
+                } else {
+                    // Trouver le bouton correspondant à l'onglet
+                    const correspondingTab = document.querySelector(`[onclick="openTab(event, '${tabName}')"]`);
+                    if (correspondingTab) {
+                        correspondingTab.classList.add('active');
+                    }
+                }
+            }
+        }
+        
+        // Initialiser les onglets au chargement
+        document.addEventListener('DOMContentLoaded', function() {
+            openTab(null, 'tab-presentation-fr');
+            
+            // Ajouter des effets de pulsation aléatoires
+            setInterval(() => {
+                const randomElement = document.querySelectorAll('.software-card, .company-section, .nav-tab')[Math.floor(Math.random() * 10)];
+                if (randomElement) {
+                    randomElement.classList.add('pulse');
+                    setTimeout(() => {
+                        randomElement.classList.remove('pulse');
+                    }, 2000);
+                }
+            }, 3000);
+        });
+    </script>
+</body>
+</html>
